@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEU Library Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-page" style="display:flex">
+  <div class="login-bg"></div>
+  <div class="login-grid-bg"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">📚</div>
+      <h1>Welcome to NEU Library</h1>
+      <p>New Era University</p>
+    </div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('student')">🎓 Student</button>
+      <button class="role-tab"        onclick="setRole('admin')">🛡️ Admin</button>
+      <button class="role-tab"        onclick="setRole('visitor')">🚶 Visitor</button>
+    </div>
+
+    <!-- Email/Pass fields (Student & Admin) -->
+    <div id="email-fields">
+      <div class="form-group">
+        <label for="login-email">Email Address</label>
+        <input type="email" id="login-email" placeholder="you@neu.edu.ph">
+      </div>
+      <div class="form-group">
+        <label for="login-pass">Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••">
+      </div>
+    </div>
+
+    <!-- Visitor fields (name only) -->
+    <div id="visitor-fields" style="display:none">
+      <div class="form-group">
+        <label for="visitor-name">Full Name</label>
+        <input type="text" id="visitor-name" placeholder="e.g. Maria Santos">
+      </div>
+      <div class="form-group">
+        <label for="visitor-college">College / Department</label>
+        <select id="visitor-college" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+          <option value="">Select college…</option>
+          <option>College of Engineering</option>
+          <option>College of Computer Studies</option>
+          <option>College of Education</option>
+          <option>College of Business Administration</option>
+          <option>College of Nursing</option>
+          <option>College of Arts &amp; Sciences</option>
+          <option>College of Architecture</option>
+          <option>Graduate School</option>
+          <option>Administration / Staff</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="visitor-type">Visitor Type</label>
+        <select id="visitor-type" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+          <option value="">Select type…</option>
+          <option value="student">Student</option>
+          <option value="teacher">Teacher / Faculty</option>
+          <option value="staff">Staff / Employee</option>
+          <option value="guest">Guest / Visitor</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="visitor-reason">Reason for Visiting</label>
+        <select id="visitor-reason" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+          <option value="">Select reason…</option>
+          <option>Borrow / Return Books</option>
+          <option>Reading / Studying</option>
+          <option>Research</option>
+          <option>Internet / Computer Use</option>
+          <option>Thesis / Dissertation</option>
+          <option>Photocopying / Printing</option>
+          <option>Consultation with Librarian</option>
+          <option>Group Study</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="login-error" style="display:none;background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#e74c3c;margin-bottom:12px"></div>
+    <button class="login-btn" id="email-login-btn" onclick="doLogin()">Sign In</button>
+    <div class="divider" id="google-divider">or continue with</div>
+    <button class="google-btn" id="google-login-btn" onclick="googleLogin()">
+      <span class="google-icon"></span>
+      Connect with Google
+    </button>
+  </div>
+</div>
+
+<!-- VISITOR SUCCESS PAGE -->
+<div id="visitor-success" style="display:none;min-height:100vh;align-items:center;justify-content:center;position:relative;background:var(--neu-darker)">
+  <div class="login-bg"></div>
+  <div class="login-grid-bg"></div>
+  <div class="login-card" style="text-align:center;max-width:460px">
+    <div style="font-size:64px;margin-bottom:16px">✅</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:#fff;margin-bottom:8px">Visit Logged!</h2>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:24px;line-height:1.6">Your library visit has been recorded successfully.</p>
+    <div id="visit-summary" style="background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);border-radius:12px;padding:16px;margin-bottom:24px;text-align:left"></div>
+    <button class="login-btn" onclick="logAnotherVisit()" style="margin-bottom:10px">Log Another Visit</button>
+    <button onclick="doLogout()" style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer">Sign Out</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">📚</div>
+      <div class="sidebar-logo-text"><h2>NEU Library</h2><p>Portal System</p></div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav"></div>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="nav-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="nav-name">Loading…</div>
+          <div class="user-role" id="nav-role">—</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Logout">⏻</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="topbar" id="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="topbar-actions" style="margin-left:auto">
+      <button class="icon-btn" onclick="showToast('🔔 No new notifications')">🔔<span class="notif-dot"></span></button>
+    </div>
+  </header>
+
+  <main class="main-content" id="main-content">
+
+    <!-- ADMIN: Dashboard -->
+    <div class="view" id="view-dashboard">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Welcome back, Administrator. Here's your live library overview.</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value" id="stat-students">—</div><div class="stat-label">Total Students</div></div>
+        <div class="stat-card"><div class="stat-icon">📖</div><div class="stat-value" id="stat-books">—</div><div class="stat-label">Books in System</div></div>
+        <div class="stat-card"><div class="stat-icon">📤</div><div class="stat-value" id="stat-borrowed">—</div><div class="stat-label">Books Borrowed</div></div>
+        <div class="stat-card"><div class="stat-icon">🚫</div><div class="stat-value" id="stat-blocked">—</div><div class="stat-label">Blocked Accounts</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div class="section-header"><h3 class="section-title" style="font-size:15px">Recent Students</h3></div>
+          <div class="table-card" id="recent-students-list"><div style="padding:20px;color:var(--text-muted);font-size:13px">Loading…</div></div>
+        </div>
+        <div>
+          <div class="section-header"><h3 class="section-title" style="font-size:15px">Courses Distribution</h3></div>
+          <div class="table-card" style="padding:20px"><div id="course-bars"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN: Students -->
+    <div class="view" id="view-students">
+      <div class="section-header">
+        <div><h1 class="page-title">Students</h1><p class="page-subtitle">Manage student accounts — live from Firestore</p></div>
+        <button class="btn btn-primary" onclick="openAddStudentModal()">+ Add Student</button>
+      </div>
+      <div class="table-card">
+        <div class="table-filters">
+          <div class="filter-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="filter-input" type="text" placeholder="Search by name, ID, course…" oninput="filterStudents(this.value)" style="padding-left:34px">
+          </div>
+          <select class="filter-select" onchange="filterByCourse(this.value)">
+            <option value="">All Courses</option>
+            <option>BSIT</option><option>BSCS</option><option>BSED</option><option>BSBA</option><option>BSN</option><option>BSCE</option>
+          </select>
+          <select class="filter-select" onchange="filterByStatus(this.value)">
+            <option value="">All Status</option>
+            <option value="active">Active</option><option value="blocked">Blocked</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Student</th><th>Course</th><th>Year</th><th>Books Borrowed</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="students-tbody"><tr><td colspan="6"><div class="empty-state"><div class="empty-icon">⏳</div><p>Loading from Firestore…</p></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN: Books -->
+    <div class="view" id="view-books">
+      <div class="section-header">
+        <div><h1 class="page-title">Book Inventory</h1><p class="page-subtitle">Manage and track all library books</p></div>
+        <button class="btn btn-primary" onclick="showToast('✅ Add book form coming soon')">+ Add Book</button>
+      </div>
+      <div class="books-grid" id="admin-books-grid"></div>
+    </div>
+
+    <!-- ADMIN: Reports -->
+    <div class="view" id="view-reports">
+      <h1 class="page-title">Reports</h1>
+      <p class="page-subtitle">Library usage statistics and analytics</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-value">94%</div><div class="stat-label">Return Rate</div></div>
+        <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">5.2d</div><div class="stat-label">Avg. Borrow Time</div></div>
+        <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-value">4.7</div><div class="stat-label">Satisfaction Score</div></div>
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value">March</div><div class="stat-label">Peak Month</div></div>
+      </div>
+      <div class="table-card" style="padding:28px;text-align:center"><div style="font-size:48px;margin-bottom:12px">📈</div><p style="color:var(--text-muted);font-size:14px">Detailed analytics charts coming soon.</p></div>
+    </div>
+
+    <!-- ADMIN: Profile -->
+    <div class="view" id="view-admin-profile">
+      <h1 class="page-title">My Profile</h1>
+      <p class="page-subtitle">Your administrator account information</p>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:20px">
+        <div class="table-card" style="padding:28px;text-align:center">
+          <div id="admin-avatar-wrap" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--neu-red),var(--neu-gold));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 16px;overflow:hidden"><span id="admin-profile-initials">AU</span></div>
+          <div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:4px" id="admin-profile-name">—</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px" id="admin-profile-email">—</div>
+          <span class="status-badge active"><span class="status-dot"></span> Administrator</span>
+        </div>
+        <div class="table-card" style="padding:28px">
+          <h3 style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:20px">Account Details</h3>
+          <div class="modal-detail"><span class="modal-detail-label">Full Name</span><span class="modal-detail-value" id="admin-profile-fullname">—</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Email</span><span class="modal-detail-value" id="admin-profile-email2">—</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Role</span><span class="modal-detail-value">Library Administrator</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Login Method</span><span class="modal-detail-value" id="admin-login-method">—</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Access Level</span><span class="modal-detail-value">Full Access</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN: Visitor Log -->
+    <div class="view" id="view-visitors">
+      <div class="section-header">
+        <div>
+          <h1 class="page-title">Visitor Log</h1>
+          <p class="page-subtitle">All library visits — live from Firestore</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span style="font-size:12px;color:var(--text-muted)" id="visitor-count-label">Loading…</span>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <select class="filter-select" id="vf-period" onchange="applyVisitorFilters()">
+          <option value="all">All Time</option>
+          <option value="today">Today</option>
+          <option value="week">This Week</option>
+          <option value="custom">Custom Range</option>
+        </select>
+        <input type="date" id="vf-from" style="display:none;padding:8px 12px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none" onchange="applyVisitorFilters()">
+        <input type="date" id="vf-to"   style="display:none;padding:8px 12px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none" onchange="applyVisitorFilters()">
+        <select class="filter-select" id="vf-college" onchange="applyVisitorFilters()">
+          <option value="">All Colleges</option>
+          <option>College of Engineering</option>
+          <option>College of Computer Studies</option>
+          <option>College of Education</option>
+          <option>College of Business Administration</option>
+          <option>College of Nursing</option>
+          <option>College of Arts &amp; Sciences</option>
+          <option>College of Architecture</option>
+          <option>Graduate School</option>
+          <option>Administration / Staff</option>
+        </select>
+        <select class="filter-select" id="vf-reason" onchange="applyVisitorFilters()">
+          <option value="">All Reasons</option>
+          <option>Borrow / Return Books</option>
+          <option>Reading / Studying</option>
+          <option>Research</option>
+          <option>Internet / Computer Use</option>
+          <option>Thesis / Dissertation</option>
+          <option>Photocopying / Printing</option>
+          <option>Consultation with Librarian</option>
+          <option>Group Study</option>
+          <option>Other</option>
+        </select>
+        <select class="filter-select" id="vf-type" onchange="applyVisitorFilters()">
+          <option value="">All Types</option>
+          <option value="student">Student</option>
+          <option value="teacher">Teacher / Faculty</option>
+          <option value="staff">Staff / Employee</option>
+          <option value="guest">Guest</option>
+        </select>
+        <button class="btn btn-outline" onclick="clearVisitorFilters()">Clear</button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+        <div class="stat-card"><div class="stat-icon">👁️</div><div class="stat-value" id="vs-total">—</div><div class="stat-label">Total Visits</div></div>
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value" id="vs-today">—</div><div class="stat-label">Today</div></div>
+        <div class="stat-card"><div class="stat-icon">📆</div><div class="stat-value" id="vs-week">—</div><div class="stat-label">This Week</div></div>
+        <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-value" id="vs-students">—</div><div class="stat-label">Students</div></div>
+      </div>
+
+      <!-- Charts -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">Visits by Reason</div>
+          <div id="visitor-chart-reason"></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">Visits by College</div>
+          <div id="visitor-chart-college"></div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>College</th><th>Type</th><th>Reason</th><th>Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody id="visitors-tbody">
+            <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">⏳</div><p>Loading visitor logs…</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STUDENT: Dashboard -->
+    <div class="view" id="view-my-dashboard">
+      <h1 class="page-title">My Library</h1>
+      <p class="page-subtitle">Welcome back, <span id="student-welcome-name">—</span>!</p>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-icon">📖</div><div class="stat-value" id="my-borrowed-count">—</div><div class="stat-label">Books Borrowed</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value">—</div><div class="stat-label">Total Returned</div></div>
+        <div class="stat-card"><div class="stat-icon">⏰</div><div class="stat-value">0</div><div class="stat-label">Overdue Books</div><div class="stat-change" style="color:var(--success)">All on time!</div></div>
+      </div>
+      <div class="section-header"><h3 class="section-title" style="font-size:15px">Currently Borrowed</h3></div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Book Title</th><th>Author</th><th>Borrowed Date</th><th>Due Date</th><th>Status</th></tr></thead>
+          <tbody id="my-borrowed-tbody"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📚</div><p>No books currently borrowed.</p></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STUDENT: Browse -->
+    <div class="view" id="view-browse">
+      <h1 class="page-title">Browse Books</h1>
+      <p class="page-subtitle">Explore the library collection</p>
+      <div class="books-grid" id="student-books-grid"></div>
+    </div>
+
+    <!-- STUDENT: Profile -->
+    <div class="view" id="view-profile">
+      <h1 class="page-title">My Profile</h1>
+      <p class="page-subtitle">Your library account information</p>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:20px">
+        <div class="table-card" style="padding:28px;text-align:center">
+          <div id="student-avatar-wrap" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--neu-red),var(--neu-gold));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 16px;overflow:hidden"><span id="profile-initials">?</span></div>
+          <div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:4px" id="profile-name">—</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px" id="profile-email">—</div>
+          <span class="status-badge active"><span class="status-dot"></span> Active Account</span>
+        </div>
+        <div class="table-card" style="padding:28px">
+          <h3 style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:20px">Account Details</h3>
+          <div class="modal-detail"><span class="modal-detail-label">Full Name</span><span class="modal-detail-value" id="profile-fullname">—</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Student ID</span><span class="modal-detail-value" id="profile-sid">—</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Course</span><span class="modal-detail-value" id="profile-course">—</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Email</span><span class="modal-detail-value" id="profile-email2">—</span></div>
+          <div class="modal-detail"><span class="modal-detail-label">Books Limit</span><span class="modal-detail-value">3 books max</span></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- STUDENT DETAIL MODAL -->
+<div class="modal-overlay" id="student-modal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+      <div class="student-avatar" id="modal-avatar" style="width:52px;height:52px;border-radius:14px;font-size:18px">?</div>
+      <div>
+        <div class="modal-title" id="modal-name">—</div>
+        <div class="modal-subtitle" id="modal-id" style="margin-bottom:0">—</div>
+      </div>
+    </div>
+    <div id="modal-details"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+      <button class="btn" id="modal-toggle-btn" onclick="toggleBlockFromModal()">Block Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STUDENT MODAL -->
+<div class="modal-overlay" id="add-student-modal">
+  <div class="modal">
+    <div class="modal-title" style="margin-bottom:4px">Add New Student</div>
+    <div class="modal-subtitle">Saved directly to Firestore</div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="new-student-name" placeholder="e.g. Maria Santos" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+    </div>
+    <div class="form-group">
+      <label>Student ID</label>
+      <input type="text" id="new-student-id" placeholder="e.g. 2024-00999" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="new-student-email" placeholder="student@neu.edu.ph" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label>Course</label>
+        <select id="new-student-course" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+          <option>BSIT</option><option>BSCS</option><option>BSED</option><option>BSBA</option><option>BSN</option><option>BSCE</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Year Level</label>
+        <select id="new-student-year" style="width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none">
+          <option value="1">1st Year</option><option value="2">2nd Year</option><option value="3">3rd Year</option><option value="4">4th Year</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeAddStudentModal()">Cancel</button>
+      <button class="btn btn-primary" id="save-student-btn" onclick="saveNewStudent()">Save to Firestore</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCKED OVERLAY -->
+<div class="blocked-overlay" id="blocked-overlay">
+  <div class="block-icon">🚫</div>
+  <h2>Account Blocked</h2>
+  <p>Your library account has been blocked by an administrator. Please visit the library desk to resolve this issue.</p>
+  <button class="btn btn-outline" onclick="doLogout()" style="margin-top:8px">Sign Out</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- FIREBASE SDK — must come before app.js -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
